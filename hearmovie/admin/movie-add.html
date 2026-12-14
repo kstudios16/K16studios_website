@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HearMovie Admin - Add Movie</title><style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#20242b;background:#f5f6f8}
+*{box-sizing:border-box}body{margin:0}.shell{display:flex;min-height:100vh}
+aside{width:220px;flex:0 0 220px;background:#18212f;color:#fff;padding:24px 16px}
+.brand{font-size:20px;font-weight:700;margin:0 8px 30px}
+.nav{display:block;width:100%;text-align:left;padding:12px 14px;margin:5px 0;border:0;border-radius:7px;background:transparent;color:#dce3ed;cursor:pointer;font-size:14px;text-decoration:none}
+.nav.active,.nav:hover{background:#2b394d;color:#fff}
+main{flex:1;padding:32px;max-width:1450px;margin:0 auto;width:100%}
+h1{font-size:26px;margin:0 0 7px}.sub{color:#697386;margin:0 0 24px;font-size:14px}
+.panel{background:#fff;border:1px solid #e2e6eb;border-radius:10px;padding:20px;margin-bottom:18px}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:0;border-radius:7px;padding:10px 15px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.primary{background:#245cce;color:white}.secondary,.btn.secondary{background:#edf1f6;color:#263345}.danger{background:#fff0f0;color:#a42b2b}
+.status{font-size:13px;color:#687386;min-height:20px}.status.error{color:#b42318}.status.ok{color:#167447}
+input{padding:10px;border:1px solid #d9dee7;border-radius:6px;font-size:14px}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:760px){.shell{display:block}aside{width:auto;padding:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.brand{margin:0 10px 0 0}.nav{width:auto;margin:0}main{padding:20px 14px}}
+
+.form-panel{max-width:760px}.field{margin:16px 0}.field label{display:block;font-weight:600;margin-bottom:7px}.field input{width:100%}.hint{color:#687386;font-size:13px;line-height:1.5}
+</style></head><body><div class="shell">
+<aside><div class="brand">HearMovie</div><a class="nav" href="index.html">Main Configuration</a><a class="nav active" href="movies.html">Movies</a></aside>
+<main><h1>Add movie</h1><p class="sub">Create a movie record, then upload its assets from the Movies page.</p>
+<div class="panel form-panel"><div class="toolbar"><strong>New movie details</strong><a class="btn secondary" href="movies.html">← Back to Movies</a></div>
+<p class="hint">Only the movie name is required. Thumbnail, audio description, captions and fingerprint JSON can be uploaded after creation.</p>
+<form id="form"><div class="field"><label for="name">Movie name *</label><input id="name" required maxlength="250" placeholder="Enter movie name"></div>
+<div class="field"><label for="master">Master audio path (optional)</label><input id="master" placeholder="Optional master audio path"></div>
+<button class="primary" type="submit">Create movie</button></form><div class="status" id="status"></div></div></main></div>
+<script>
+const API="https://nfdnp36aq1.execute-api.us-east-1.amazonaws.com/api/movies";
+const form=document.getElementById("form"),statusEl=document.getElementById("status");
+form.addEventListener("submit",async e=>{e.preventDefault();statusEl.className="status";statusEl.textContent="Creating movie...";try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({movieName:document.getElementById("name").value.trim(),masterPath:document.getElementById("master").value.trim()||null})});const raw=await r.text();let d={};try{d=raw?JSON.parse(raw):{}}catch{}if(!r.ok)throw Error(d.error||raw||`HTTP ${r.status}`);statusEl.className="status ok";statusEl.textContent=`Movie created successfully. Movie ID: ${d.movieId??"created"}.`;form.reset()}catch(err){statusEl.className="status error";statusEl.textContent="Unable to create movie: "+err.message}});
+</script></body></html>

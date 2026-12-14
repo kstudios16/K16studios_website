@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>HearMovie Admin - Movies</title>
+    <style>
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #20242b;
+            background: #f5f6f8
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0
+        }
+
+        .shell {
+            display: flex;
+            min-height: 100vh
+        }
+
+        aside {
+            width: 220px;
+            flex: 0 0 220px;
+            background: #18212f;
+            color: #fff;
+            padding: 24px 16px
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0 8px 30px
+        }
+
+        .nav {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            margin: 5px 0;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: #dce3ed;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none
+        }
+
+        .nav.active,
+        .nav:hover {
+            background: #2b394d;
+            color: #fff
+        }
+
+        main {
+            flex: 1;
+            padding: 32px;
+            max-width: 1450px;
+            margin: 0 auto;
+            width: 100%
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 0 7px
+        }
+
+        .sub {
+            color: #697386;
+            margin: 0 0 24px;
+            font-size: 14px
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e2e6eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 18px
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 16px
+        }
+
+        button,
+        .btn {
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block
+        }
+
+        .primary {
+            background: #245cce;
+            color: white
+        }
+
+        .secondary,
+        .btn.secondary {
+            background: #edf1f6;
+            color: #263345
+        }
+
+        .danger {
+            background: #fff0f0;
+            color: #a42b2b
+        }
+
+        .status {
+            font-size: 13px;
+            color: #687386;
+            min-height: 20px
+        }
+
+        .status.error {
+            color: #b42318
+        }
+
+        .status.ok {
+            color: #167447
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #d9dee7;
+            border-radius: 6px;
+            font-size: 14px
+        }
+
+        button:disabled {
+            opacity: .55;
+            cursor: not-allowed
+        }
+
+        @media(max-width:760px) {
+            .shell {
+                display: block
+            }
+
+            aside {
+                width: auto;
+                padding: 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap
+            }
+
+            .brand {
+                margin: 0 10px 0 0
+            }
+
+            .nav {
+                width: auto;
+                margin: 0
+            }
+
+            main {
+                padding: 20px 14px
+            }
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: 190px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start
+        }
+
+        .poster {
+            height: 138px;
+            background: #e9edf3;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #788394
+        }
+
+        .poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .change {
+            position: absolute;
+            inset: auto 8px 8px;
+            display: none;
+            background: #182334dd;
+            color: #fff
+        }
+
+        .poster:hover .change {
+            display: block
+        }
+
+        .movie-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 2px 0 14px
+        }
+
+        .asset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(150px, 1fr));
+            gap: 10px
+        }
+
+        .asset {
+            border: 1px solid #e4e8ef;
+            border-radius: 8px;
+            padding: 13px;
+            min-width: 0
+        }
+
+        .asset strong {
+            display: block;
+            margin-bottom: 9px
+        }
+
+        .asset-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .asset button {
+            font-size: 12px;
+            padding: 8px 10px
+        }
+
+        .ad-player {
+            display: block;
+            width: 100%;
+            margin: 8px 0 12px
+        }
+
+        .ccbox {
+            display: none;
+            margin-top: 12px;
+            max-height: 230px;
+            overflow: auto;
+            white-space: pre-wrap;
+            background: #f7f8fa;
+            border: 1px solid #e2e6eb;
+            padding: 12px;
+            border-radius: 7px;
+            font: 12px/1.5 monospace
+        }
+
+        @media(max-width:850px) {
+            .movie-grid {
+                grid-template-columns: 1fr
+            }
+
+            .poster {
+                max-width: 260px
+            }
+
+            .asset-grid {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:520px) {
+            .asset-grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+        <aside>
+            <div class="brand">HearMovie</div>
+            <a class="nav" href="index.html">Main Configuration</a>
+            <a class="nav active" href="movies.html">Movies</a>
+        </aside>
+        <main>
+            <section>
+                <h1>Movies</h1>
+                <p class="sub">Manage movie details, thumbnails, audio description, captions and fingerprint files.</p>
+                <div class="panel">
+                    <div class="toolbar"><strong>Movie library</strong>
+                        <div><button class="secondary" id="reload">Reload</button> <a class="btn primary"
+                                href="movie-add.html">+ Add movie</a></div>
+                    </div>
+                    <div class="status" id="status"></div>
+                    <div id="movieList"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        const API = "https://nfdnp36aq1.execute-api.us-east-1.amazonaws.com";
+        const MOVIES_URL = API + "/api/movies";
+        const THUMB_URL = id => API + `/api/thumbnails/${id}`;
+        const CAPTIONS_URL = id => API + `/api/captions/${id}`;
+        const AD_URL = id => API + `/ad/audio/${id}`;
+        // Upload endpoints are supplied by MovieUpdateHandler.
+        const UPLOAD_URL = (id, type) => API + `/api/movies/${id}/asset/${type}`;
+        const list = document.getElementById("movieList"), statusEl = document.getElementById("status");
+        function status(message, type = "") { statusEl.textContent = message; statusEl.className = "status " + type }
+        async function readResponse(r) { const raw = await r.text(); let data = {}; try { data = raw ? JSON.parse(raw) : {} } catch { } if (!r.ok) throw Error(data.error || raw || `HTTP ${r.status}`); return data }
+        function node(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n }
+        function filePicker(type, accept, id, onDone) { const input = node("input"); input.type = "file"; input.accept = accept; input.hidden = true; input.addEventListener("change", async () => { if (!input.files || !input.files[0]) return; const fd = new FormData(); fd.append("file", input.files[0]); status(`Uploading ${type} for movie ${id}...`); try { const r = await fetch(UPLOAD_URL(id, type), { method: "PUT", body: fd }); const d = await readResponse(r); status(d.message || "Upload complete", "ok"); if (onDone) await onDone() } catch (e) { status(`Upload failed: ${e.message}`, "error") } finally { input.value = "" } }); return input }
+        async function fetchBlob(url) { const r = await fetch(url); if (!r.ok) { const t = await r.text(); throw Error(t || `HTTP ${r.status}`) } return await r.blob() }
+        async function showCaptions(id, box, button) { if (box.style.display === "block") { box.style.display = "none"; button.textContent = "Show"; return } button.disabled = true; try { const b = await fetchBlob(CAPTIONS_URL(id)); box.textContent = await b.text(); box.style.display = "block"; button.textContent = "Hide" } catch (e) { status("Unable to load captions: " + e.message, "error") } finally { button.disabled = false } }
+        async function loadMovies() {
+            list.replaceChildren(); status("Loading movies..."); try {
+                const data = await readResponse(await fetch(MOVIES_URL)); const movies = Array.isArray(data) ? data : (data.movies || []); if (!movies.length) { list.append(node("div", "status", "No movies found.")); status("Loaded 0 movies."); return }
+                for (const m of movies) {
+                    const id = m.movieId ?? m["movie-id"]; const card = node("div", "panel"), grid = node("div", "movie-grid"), poster = node("div", "poster"), img = node("img"); img.alt = "Movie thumbnail"; img.style.display = "none"; poster.append(img);
+                    const noThumb = node("span", "", "No thumbnail"); poster.append(noThumb);
+                    const pickThumb = filePicker("thumbnail", "image/jpeg,image/png,image/webp", id, () => loadMovies());
+                    const change = node("button", "change", "Change thumbnail"); change.type = "button"; change.onclick = () => pickThumb.click(); poster.append(change, pickThumb);
+                    try { const b = await fetchBlob(THUMB_URL(id)); img.src = URL.createObjectURL(b); img.style.display = "block"; noThumb.style.display = "none" } catch { noThumb.style.display = "block" }
+                    const content = node("div"), title = node("div", "movie-title", `${m.movieName || m["movie-name"] || "Untitled movie"} · ID ${id}`), assets = node("div", "asset-grid");
+                    const ad = node("div", "asset"); ad.append(node("strong", "", "Audio description")); const adPlayer = node("audio", "ad-player"); adPlayer.controls = true; adPlayer.preload = "none"; adPlayer.src = AD_URL(id); adPlayer.setAttribute("aria-label", `Audio description for ${m.movieName || "movie " + id}`); ad.append(adPlayer); const adActions = node("div", "asset-actions"); const adUpload = filePicker("ad", "audio/*,.wav,.mp3,.m4a,.aac", id, () => { adPlayer.load() }); const adUploadBtn = node("button", "secondary", "Upload updated AD"); adUploadBtn.onclick = () => adUpload.click(); adActions.append(adUploadBtn, adUpload); ad.append(adActions);
+                    const cc = node("div", "asset"); cc.append(node("strong", "", "Closed captions")); const ccActions = node("div", "asset-actions"), ccShow = node("button", "secondary", "Show"), ccUpload = filePicker("cc", ".srt,text/plain", id, () => { }), ccUploadBtn = node("button", "secondary", "Upload"), ccBox = node("pre", "ccbox"); ccShow.onclick = () => showCaptions(id, ccBox, ccShow); ccUploadBtn.onclick = () => ccUpload.click(); ccActions.append(ccShow, ccUploadBtn, ccUpload); cc.append(ccActions, ccBox);
+                    const fp = node("div", "asset"); fp.append(node("strong", "", "Fingerprint JSON")); const fpActions = node("div", "asset-actions"), fpUpload = filePicker("fingerprint", ".json,application/json", id, () => { }), fpUploadBtn = node("button", "secondary", "Upload"); fpUploadBtn.onclick = () => fpUpload.click(); fpActions.append(fpUploadBtn, fpUpload); fp.append(fpActions);
+                    assets.append(ad, cc, fp); content.append(title, assets); grid.append(poster, content); card.append(grid); list.append(card)
+                }
+                status(`Loaded ${movies.length} movie(s).`, "ok")
+            } catch (e) { status("Unable to load movies: " + e.message, "error") }
+        }
+        document.getElementById("reload").onclick = loadMovies; loadMovies();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HearMovie Admin - Main Configuration</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#20242b;background:#f5f6f8}
+*{box-sizing:border-box}body{margin:0}.shell{display:flex;min-height:100vh}
+aside{width:220px;background:#18212f;color:#fff;padding:24px 16px}
+.brand{font-size:20px;font-weight:700;margin:0 8px 30px}.nav{display:block;width:100%;text-align:left;padding:12px 14px;margin:5px 0;border:0;border-radius:7px;background:transparent;color:#dce3ed;cursor:pointer;font-size:14px}
+.nav.active,.nav:hover{background:#2b394d;color:#fff}
+main{flex:1;padding:32px;max-width:1200px;margin:0 auto;width:100%}
+h1{font-size:26px;margin:0 0 7px}.sub{color:#697386;margin:0 0 24px;font-size:14px}
+.panel{background:#fff;border:1px solid #e2e6eb;border-radius:10px;padding:20px;margin-bottom:18px}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+button{border:0;border-radius:7px;padding:10px 15px;font-weight:600;cursor:pointer}
+.primary{background:#245cce;color:white}.secondary{background:#edf1f6;color:#263345}.danger{background:#fff0f0;color:#a42b2b}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:#687386;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:11px 9px;border-bottom:1px solid #e7eaf0}
+td{padding:9px;border-bottom:1px solid #edf0f3;vertical-align:middle}td input{width:100%;padding:9px;border:1px solid #d9dee7;border-radius:6px;font-size:14px}
+.key{min-width:190px}.value{min-width:300px}.actions{white-space:nowrap}
+.status{font-size:13px;color:#687386;min-height:20px}.status.error{color:#b42318}.status.ok{color:#167447}
+.add-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.add-row input{padding:9px;border:1px solid #d9dee7;border-radius:6px}
+.empty{padding:24px;text-align:center;color:#7a8493}
+.placeholder{color:#788394;font-size:14px;line-height:1.6}
+@media(max-width:700px){.shell{display:block}aside{width:auto;padding:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.brand{margin:0 10px 0 0}.nav{width:auto;margin:0}main{padding:20px 14px}.panel{overflow-x:auto}table{min-width:650px}}
+</style>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#20242b;background:#f5f6f8}
+*{box-sizing:border-box}body{margin:0}.shell{display:flex;min-height:100vh}
+aside{width:220px;flex:0 0 220px;background:#18212f;color:#fff;padding:24px 16px}
+.brand{font-size:20px;font-weight:700;margin:0 8px 30px}
+.nav{display:block;width:100%;text-align:left;padding:12px 14px;margin:5px 0;border:0;border-radius:7px;background:transparent;color:#dce3ed;cursor:pointer;font-size:14px;text-decoration:none}
+.nav.active,.nav:hover{background:#2b394d;color:#fff}
+main{flex:1;padding:32px;max-width:1450px;margin:0 auto;width:100%}
+h1{font-size:26px;margin:0 0 7px}.sub{color:#697386;margin:0 0 24px;font-size:14px}
+.panel{background:#fff;border:1px solid #e2e6eb;border-radius:10px;padding:20px;margin-bottom:18px}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:0;border-radius:7px;padding:10px 15px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.primary{background:#245cce;color:white}.secondary,.btn.secondary{background:#edf1f6;color:#263345}.danger{background:#fff0f0;color:#a42b2b}
+.status{font-size:13px;color:#687386;min-height:20px}.status.error{color:#b42318}.status.ok{color:#167447}
+input{padding:10px;border:1px solid #d9dee7;border-radius:6px;font-size:14px}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:760px){.shell{display:block}aside{width:auto;padding:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.brand{margin:0 10px 0 0}.nav{width:auto;margin:0}main{padding:20px 14px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">HearMovie</div>
+    <button class="nav active" type="button">Main Configuration</button>
+    <a class="nav" href="movies.html">Movies</a>
+  </aside>
+  <main>
+    <section id="configSection">
+      <h1>Main Configuration</h1>
+      <p class="sub">View and update application-wide key/value settings.</p>
+      <div class="panel">
+        <div class="toolbar">
+          <strong>Configuration values</strong>
+          <div>
+            <button class="secondary" id="reloadBtn">Reload</button>
+            <button class="primary" id="saveBtn">Save changes</button>
+          </div>
+        </div>
+        <div class="status" id="status">Configure the API URLs in the JavaScript section before use.</div>
+        <table>
+          <thead><tr><th style="width:30%">Key</th><th>Value</th><th style="width:90px">Action</th></tr></thead>
+          <tbody id="configRows"><tr><td colspan="3" class="empty">No configuration loaded.</td></tr></tbody>
+        </table>
+        <div class="add-row">
+          <input id="newKey" placeholder="New key (e.g. BASE_PATH)">
+          <input id="newValue" placeholder="Value">
+          <button class="secondary" id="addBtn">Add row</button>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+</div>
+<script>
+/*
+ * Set these to your API Gateway HTTP API routes.
+ * GET  CONFIG_GET_URL    -> existing MainConfigHandler
+ * PUT  CONFIG_UPDATE_URL -> new MainConfigUpdateHandler
+ */
+const CONFIG_GET_URL = "https://nfdnp36aq1.execute-api.us-east-1.amazonaws.com/api/config";
+const CONFIG_UPDATE_URL = "https://nfdnp36aq1.execute-api.us-east-1.amazonaws.com/api/config";
+
+let configs = {};
+
+const rows = document.getElementById("configRows");
+const statusEl = document.getElementById("status");
+
+function setStatus(message, type="") {
+  statusEl.textContent = message;
+  statusEl.className = "status " + type;
+}
+
+function apiUrlConfigured(url) {
+  return url && !url.includes("YOUR_API_ID");
+}
+
+async function readJsonResponse(response) {
+  const raw = await response.text();
+  let data = raw ? JSON.parse(raw) : {};
+  // Supports both a direct Lambda object and an API Gateway proxy response.
+  if (data && typeof data.body === "string" && ("statusCode" in data)) {
+    const status = data.statusCode;
+    let body = {};
+    try { body = data.body ? JSON.parse(data.body) : {}; } catch (_) {}
+    if (status < 200 || status >= 300) throw new Error(body.error || `HTTP ${status}`);
+    return body;
+  }
+  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
+}
+
+function renderRows() {
+  rows.replaceChildren();
+  const entries = Object.entries(configs);
+  if (!entries.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 3; td.className = "empty"; td.textContent = "No configuration values found.";
+    tr.appendChild(td); rows.appendChild(tr); return;
+  }
+
+  entries.forEach(([key, value]) => {
+    const tr = document.createElement("tr");
+    const keyCell = document.createElement("td");
+    const valueCell = document.createElement("td");
+    const actionCell = document.createElement("td");
+    const keyInput = document.createElement("input");
+    const valueInput = document.createElement("input");
+    const remove = document.createElement("button");
+
+    keyInput.className = "key"; keyInput.value = key; keyInput.readOnly = true;
+    valueInput.className = "value"; valueInput.value = value ?? "";
+    valueInput.dataset.key = key;
+    remove.className = "danger"; remove.textContent = "Remove";
+    remove.title = "Remove this row from the pending page changes";
+    remove.addEventListener("click", () => {
+      delete configs[key];
+      renderRows();
+      setStatus("Row removed locally. Save changes to apply remaining values; this does not delete the database record.");
+    });
+
+    keyCell.appendChild(keyInput); valueCell.appendChild(valueInput);
+    actionCell.className = "actions"; actionCell.appendChild(remove);
+    tr.append(keyCell, valueCell, actionCell); rows.appendChild(tr);
+  });
+}
+
+async function loadConfig() {
+  if (!apiUrlConfigured(CONFIG_GET_URL)) {
+    setStatus("Set CONFIG_GET_URL and CONFIG_UPDATE_URL in index.html.", "error");
+    return;
+  }
+  setStatus("Loading configuration...");
+  try {
+    const response = await fetch(CONFIG_GET_URL, { method: "GET" });
+    const data = await readJsonResponse(response);
+    configs = data.configs && typeof data.configs === "object" ? data.configs : data;
+    renderRows();
+    setStatus(`Loaded ${Object.keys(configs).length} configuration values.`, "ok");
+  } catch (error) {
+    setStatus("Unable to load configuration: " + error.message, "error");
+  }
+}
+
+async function saveConfig() {
+  if (!apiUrlConfigured(CONFIG_UPDATE_URL)) {
+    setStatus("Set CONFIG_UPDATE_URL in index.html.", "error");
+    return;
+  }
+  // Read the current values from editable inputs.
+  document.querySelectorAll("#configRows input[data-key]").forEach(input => {
+    configs[input.dataset.key] = input.value;
+  });
+  setStatus("Saving configuration...");
+  try {
+    const response = await fetch(CONFIG_UPDATE_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ configs })
+    });
+    const data = await readJsonResponse(response);
+    setStatus(data.message || "Configuration saved.", "ok");
+    await loadConfig();
+  } catch (error) {
+    setStatus("Unable to save configuration: " + error.message, "error");
+  }
+}
+
+document.getElementById("reloadBtn").addEventListener("click", loadConfig);
+document.getElementById("saveBtn").addEventListener("click", saveConfig);
+document.getElementById("addBtn").addEventListener("click", () => {
+  const key = document.getElementById("newKey").value.trim();
+  const value = document.getElementById("newValue").value;
+  if (!key) { setStatus("Enter a key before adding a row.", "error"); return; }
+  if (Object.prototype.hasOwnProperty.call(configs, key)) {
+    setStatus("That key already exists.", "error"); return;
+  }
+  configs[key] = value;
+  document.getElementById("newKey").value = "";
+  document.getElementById("newValue").value = "";
+  renderRows();
+  setStatus("New row added. Click Save changes to write it to the database.");
+});
+
+
+
+loadConfig();
+</script>
+</body>
+</html>
