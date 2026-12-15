@@ -43,15 +43,39 @@ input{padding:10px;border:1px solid #d9dee7;border-radius:6px;font-size:14px}
 button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:760px){.shell{display:block}aside{width:auto;padding:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.brand{margin:0 10px 0 0}.nav{width:auto;margin:0}main{padding:20px 14px}}
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  #loginGate{position:fixed;inset:0;z-index:99999;background:#f5f6f8;display:flex;align-items:center;justify-content:center;padding:20px}
+  #loginCard{width:100%;max-width:390px;background:#fff;border:1px solid #e2e6eb;border-radius:14px;padding:32px;text-align:center;box-shadow:0 12px 40px rgba(20,30,45,.10)}
+  #loginCard h2{margin:0 0 8px;color:#18212f;font-size:23px}
+  #loginCard p{color:#697386;font-size:14px;line-height:1.5;margin:0 0 22px}
+  #googleButton{display:flex;justify-content:center;min-height:44px}
+  #loginStatus{font-size:13px;color:#b42318;min-height:20px;margin-top:14px}
+  #accountBar{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-bottom:18px;color:#697386;font-size:13px}
+  #accountBar button{padding:7px 11px}
+  .shell[hidden],#loginGate[hidden]{display:none!important}
+</style>
 </head>
 <body>
-<div class="shell">
+<div id="loginGate">
+  <div id="loginCard">
+    <h2>HearMovie Admin</h2>
+    <p>Sign in with your Google account to access the Main Configuration page.</p>
+    <div id="googleButton"></div>
+    <div id="loginStatus" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<div class="shell" id="adminApp" hidden>
   <aside>
     <div class="brand">HearMovie</div>
     <button class="nav active" type="button">Main Configuration</button>
     <a class="nav" href="movies.html">Movies</a>
   </aside>
   <main>
+    <div id="accountBar">
+      <span id="signedInEmail"></span>
+      <button class="secondary" id="signOutBtn" type="button">Sign out</button>
+    </div>
     <section id="configSection">
       <h1>Main Configuration</h1>
       <p class="sub">View and update application-wide key/value settings.</p>
@@ -80,6 +104,73 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </main>
 </div>
 <script>
+const GOOGLE_CLIENT_ID = "718027110715-d4ahisdob9lheqrrefnpe37fu3280jgb.apps.googleusercontent.com";
+const AUTH_SESSION_KEY = "hearmovie_admin_google_session";
+
+function showAdmin(email) {
+  document.getElementById("loginGate").hidden = true;
+  document.getElementById("adminApp").hidden = false;
+  document.getElementById("signedInEmail").textContent = email || "Signed in with Google";
+  loadConfig();
+}
+
+function handleGoogleCredential(response) {
+  try {
+    if (!response || !response.credential) throw new Error("Google did not return a credential.");
+    // Frontend-only gate for this page. The backend must verify this ID token
+    // before protecting API access; decoding here is not cryptographic verification.
+    const encodedPayload = response.credential.split(".")[1];
+    const base64 = encodedPayload.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(decodeURIComponent(Array.prototype.map.call(atob(base64), c =>
+      "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+    if (!payload.email || payload.email_verified !== true) {
+      throw new Error("Please sign in with a verified Google account.");
+    }
+    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({email: payload.email, credential: response.credential}));
+    document.getElementById("loginStatus").textContent = "";
+    showAdmin(payload.email);
+  } catch (error) {
+    document.getElementById("loginStatus").textContent = error.message || "Google sign-in failed.";
+  }
+}
+
+function initializeGoogleSignIn() {
+  if (!window.google || !google.accounts || !google.accounts.id) {
+    document.getElementById("loginStatus").textContent = "Google Sign-In could not load. Check your internet connection and try refreshing.";
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true
+  });
+  google.accounts.id.renderButton(document.getElementById("googleButton"), {
+    theme: "outline", size: "large", text: "signin_with", shape: "rectangular", width: 280
+  });
+}
+
+window.addEventListener("load", () => {
+  initializeGoogleSignIn();
+  // Session is limited to this browser tab and ends when the tab is closed.
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null");
+    if (saved && saved.email && saved.credential) showAdmin(saved.email);
+  } catch (_) {
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("signOutBtn").addEventListener("click", () => {
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+    document.getElementById("adminApp").hidden = true;
+    document.getElementById("loginGate").hidden = false;
+    document.getElementById("loginStatus").textContent = "You have signed out.";
+  });
+});
+
 /*
  * Set these to your API Gateway HTTP API routes.
  * GET  CONFIG_GET_URL    -> existing MainConfigHandler
@@ -212,7 +303,6 @@ document.getElementById("addBtn").addEventListener("click", () => {
 
 
 
-loadConfig();
 </script>
 </body>
 </html>
